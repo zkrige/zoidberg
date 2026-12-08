@@ -148,7 +148,7 @@ points:
    automated. `run` then discovers the chat id itself: it asks the user to
    send any message to the new bot and polls for it, no action from you.
 
-2. **Claude OAuth**, always. It prints a `https://claude.com/cai/oauth/authorize...`
+2. **Claude OAuth**, always. It prints a `https://claude.ai/oauth/authorize...`
    URL and prompts for the code (or Enter to defer). Relay the URL to the
    user, tell them to open it **on any device** and approve, then paste the
    code back to `run`. If they can't do it right now, pressing Enter exits

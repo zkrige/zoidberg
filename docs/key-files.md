@@ -15,7 +15,7 @@
 - `lib/paths.sh` - host-side path resolution and the `.env` reader/writer, shared by `install.sh`, `setup.sh` and `scripts/self-update.sh`
 - `lib/telegram-*.sh` - Telegram plugin helpers: `-api` (Bot API), `-commands`, `-md` (markdown), `-process`, `-queue`, `-run` (dispatch/stream), `-session` (sessions/history/prompt-sections)
 - `lib/whatsapp-dispatch.sh` - WhatsApp triage dispatcher (called by the webhook listener)
-- `lib/claude-login.sh` - Claude OAuth sign-in (tmux pane, URL scrape, bounded polls), shared by `setup.sh` and the Telegram `/login` handler
+- `lib/claude-login.sh` - Claude OAuth sign-in (tmux pane, URL scrape, bounded polls), shared by `setup.sh` and the Telegram `/login` handler. The URL scrape accepts both `claude.ai/oauth/authorize` and `claude.com/cai/oauth/authorize`; `tests/claude_login_url.sh` covers it
 - `lib/evolution.sh` - self-evolve agent (detects failures, improves prompts)
 - `agents/guardrails.txt` - non-negotiable guardrails (framework prompt, session system prompt)
 - `agents/telegram-system.txt` - Telegram operating instructions (framework prompt, session system prompt)

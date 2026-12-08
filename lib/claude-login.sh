@@ -19,6 +19,7 @@ CLAUDE_LOGIN_TMUX_PREFIX=(command)
 CLAUDE_LOGIN_SESSION="claude-login"
 CLAUDE_LOGIN_URL_TIMEOUT=90
 CLAUDE_LOGIN_CODE_TIMEOUT=90
+CLAUDE_LOGIN_URL_RE='https://claude\.(ai|com/cai)/oauth/authorize[^ ]+'
 # The OAuth code expires server-side. The human-facing prompt is deliberately
 # unbounded, so a code can easily be pasted long after it stopped being valid;
 # past this age a non-renewal is far more likely to be an expired code than
@@ -60,7 +61,7 @@ claude_login_start() {
   local waited=0 url=""
   while [ "$waited" -lt "$CLAUDE_LOGIN_URL_TIMEOUT" ]; do
     sleep 1; waited=$((waited + 1))
-    url="$(_claude_login_pane | grep -oE 'https://claude\.com/cai/oauth/authorize[^ ]+' | head -1 | tr -d '\r')"
+    url="$(_claude_login_pane | grep -oE "$CLAUDE_LOGIN_URL_RE" | head -1 | tr -d '\r')"
     if [ -n "$url" ]; then printf '%s' "$url"; return 0; fi
   done
   _claude_login_tmux kill-session -t "$CLAUDE_LOGIN_SESSION" 2>/dev/null
