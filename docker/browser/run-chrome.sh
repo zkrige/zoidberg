@@ -4,6 +4,7 @@ export HOME=/home/chrome
 Xvfb :99 -screen 0 1440x900x24 -nolisten tcp &
 socat TCP-LISTEN:9223,fork,reuseaddr TCP:127.0.0.1:9222 &
 sleep 1
+[ -z "${BROWSER_VNC_PASSWORD:-}" ] || start-viewer
 exec dbus-run-session -- google-chrome-stable \
   --no-sandbox \
   --disable-gpu \

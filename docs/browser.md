@@ -48,23 +48,29 @@ docker compose up -d --build browser
 This does not recreate the zoidberg container. Later `self-update.sh` rebuilds
 include the layer because compose reads `COMPOSE_FILE` itself.
 
-## Sign in (once, and again if the site signs the profile out)
+## Sign in, and clear a site's human check
 
-1. Start a VNC server on the browser's display, with a one-off password:
-   `docker exec -u chrome zoidberg-browser x11vnc -storepasswd <password> /tmp/vncpass`
-   then
-   `docker exec -d -u chrome zoidberg-browser x11vnc -display :99 -rfbport 5909 -rfbauth /tmp/vncpass -forever`
-2. Find the container's address:
-   `docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' zoidberg-browser`
-3. From your workstation, tunnel to it over SSH and open a VNC viewer on
-   `localhost:5909`: `ssh -L 5909:<address>:5909 <host>`.
-4. Open the site in that Chrome and sign in. macOS Screen Sharing cannot share
-   its clipboard with this server; to paste, run
-   `pbpaste | ssh <host> 'docker exec -i -u chrome -e DISPLAY=:99 zoidberg-browser xclip -selection clipboard'`
-   and use the right-click Paste menu in Chrome.
-5. Stop the VNC server and clear the clipboard:
-   `docker exec zoidberg-browser pkill -x x11vnc`,
-   `docker exec zoidberg-browser pkill -x xclip`.
+The browser carries a web viewer: `start-viewer.sh` runs `x11vnc` on the Xvfb
+display (container loopback only, VNC password) and `websockify` serving noVNC
+on port 6080. It starts only when `BROWSER_VNC_PASSWORD` is set in the host's
+`.env` (VNC passwords are 8 characters at most). Compose publishes 6080 on the
+host's loopback only; nothing listens on the LAN.
+
+To reach it from a phone or laptop, put it on the private network the host is
+already on. With Tailscale, on the host:
+
+```
+tailscale serve --bg --http=6080 http://127.0.0.1:6080
+```
+
+Then `http://<host's tailnet name>:6080/vnc.html?autoconnect=1&resize=scale`
+opens the browser's screen in any web browser on the tailnet. Keep the full
+link, with `&password=<password>` appended, in a file under `state/` so a task
+can put it in its failure message; never commit it.
+
+Use it to sign in to a site, or to clear a site's human check (a press-and-hold
+or similar) that blocked a task. Then rerun the task. Chrome's right-click
+Paste works for text pasted into noVNC's clipboard panel.
 
 A site whose second factor is only a hardware security key or passkey cannot
 be signed in this way: the key never reaches the remote display. Add a

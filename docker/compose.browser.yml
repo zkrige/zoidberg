@@ -6,6 +6,10 @@ services:
     init: true
     restart: unless-stopped
     shm_size: 1gb
+    environment:
+      BROWSER_VNC_PASSWORD: ${BROWSER_VNC_PASSWORD:-}
+    ports:
+      - "127.0.0.1:6080:6080"
     volumes:
       - chrome-profile:/profile
 
