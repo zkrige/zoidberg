@@ -66,6 +66,10 @@ include the layer because compose reads `COMPOSE_FILE` itself.
    `docker exec zoidberg-browser pkill -x x11vnc`,
    `docker exec zoidberg-browser pkill -x xclip`.
 
+A site whose second factor is only a hardware security key or passkey cannot
+be signed in this way: the key never reaches the remote display. Add a
+code-based factor on that site first, or get its documents another way.
+
 ## Verify
 
 From the zoidberg container,
