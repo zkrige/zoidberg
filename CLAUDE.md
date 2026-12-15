@@ -78,6 +78,7 @@ Read the doc before working in its area.
 - `docs/session-auth.md` - when every Claude task hangs: OAuth expiry diagnosis and `/login`.
 - `docs/context-window.md` - 1M context flag, auto-compaction, model catalog setting, hang symptoms.
 - `docs/scrape-chrome.md` - rules for scraping the tmux pane without reading its own content.
+- `docs/browser.md` - the opt-in signed-in Chrome service: why headless sign-in fails, enabling the layer, signing in over VNC, connecting over CDP.
 - `docs/whatsapp-bridge.md` - bridge vendoring, webhook dispatch, re-pairing.
 - `docs/lessons.md` - incident write-ups: logs as evidence, validating failure modes, history scrubbing, volume migration.
 - `docs/ARCHITECTURE.md`, `docs/features/README.md` - plugin contract, feature model, deploy model, adding a feature.

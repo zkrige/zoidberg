@@ -39,6 +39,7 @@
 - `docker/sync-secret-store.sh` - in-container decrypt of `store/volume-backup/credentials.enc.json` into `~/.claude/config/credentials.json` and `/app/store/credentials.json`; run by the entrypoint at every start and by `scripts/self-update.sh` when the mirrored ciphertext changes
 - `docker/entrypoint.sh` also links `~/.claude/config/resolve-cred.py` to `resolve-cred.py` in the mounted claude-skills repo, so skills resolve credentials from that plaintext `credentials.json` exactly as on the Mac
 - `docker/compose.android.yml` - opt-in compose layer for Android device control: bind-mounts `/dev/bus/usb`, allows USB character devices (`c 189:* rmw`) and points `ADB_VENDOR_KEYS` at an adb key in the persistent `claude-home` volume. Used with an `ENABLE_ANDROID=1` image (see `docs/deployment.md`, "Android device control")
+- `docker/compose.browser.yml`, `docker/browser/` - opt-in signed-in browser: a `browser` service running Google Chrome headful on Xvfb with a persistent `chrome-profile` volume, reachable from the zoidberg container over the DevTools protocol on port 9223 (see `docs/browser.md`)
 - `docker/transcribe` - voice-note transcription (`transcribe <audio-file>` → transcript on stdout), wrapping the whisper.cpp binary baked into the image
 - `install.sh` - one-command bootstrap: prerequisites, clone, content overlay, then `setup.sh run`
 - `setup.sh` - deterministic setup dispatcher: usage text, output helpers, path resolution, `json_write`, `ask`, and the subcommand `case`

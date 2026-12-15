@@ -86,6 +86,8 @@ Changing `.env` does not trigger the deploy loop's rebuild (only build files
 do), so run `docker compose up -d --build --force-recreate` once after editing
 it.
 
+A signed-in Google Chrome for tasks is another opt-in compose layer, `docker/compose.browser.yml`; enabling it and signing in are in `docs/browser.md`.
+
 The App Store Connect CLI `asc` is installed at `/usr/local/bin/asc`, pinned by
 `ASC_VERSION` (default `6.0.0`) and verified against the release checksums file
 during the build, so a mismatch fails the build. The asset is `linux_arm64`, so

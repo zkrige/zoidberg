@@ -1,0 +1,13 @@
+services:
+  browser:
+    build: docker/browser
+    container_name: zoidberg-browser
+    hostname: browser
+    init: true
+    restart: unless-stopped
+    shm_size: 1gb
+    volumes:
+      - chrome-profile:/profile
+
+volumes:
+  chrome-profile:
