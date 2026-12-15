@@ -6,6 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get update && apt-get install -y --no-install-recommends google-chrome-stable \
     && rm -rf /var/lib/apt/lists/*
 RUN useradd --uid 1000 --create-home chrome && mkdir -p /profile && chown chrome:chrome /profile
+COPY dns-over-https.json /etc/opt/chrome/policies/managed/dns-over-https.json
 COPY start.sh /usr/local/bin/start-browser
 COPY run-chrome.sh /usr/local/bin/run-chrome
 ENV DISPLAY=:99

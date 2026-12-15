@@ -23,6 +23,12 @@ Chrome answers DevTools HTTP requests only when the `Host` header is an IP
 address or `localhost`, so a client resolves `browser` to its address first and
 connects to `http://<address>:9223` (Playwright: `chromium.connectOverCDP`).
 
+Chrome resolves names over DNS-over-HTTPS (`dns-over-https.json`, a managed
+policy). A host whose network DNS blocks advertising domains also blocks the
+advertising consoles a task needs, such as the billing pages of an ads account;
+the policy takes the browser alone past that filter and leaves every other
+device on the network as it was.
+
 `--no-sandbox` is needed because Docker's default seccomp profile blocks the
 user namespaces Chrome's sandbox uses; Playwright runs its own browser in this
 image the same way.
