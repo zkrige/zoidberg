@@ -140,7 +140,7 @@ RUN if [ "$ENABLE_ANDROID" = "1" ]; then \
       && npm install -g "agent-device@${AGENT_DEVICE_VERSION}"; \
     fi
 
-ARG ASC_VERSION=7.18.2
+ARG ASC_VERSION=7.21.3
 RUN test "$(dpkg --print-architecture)" = "arm64" \
     && mkdir /tmp/asc && cd /tmp/asc \
     && curl -fsSLO "https://github.com/rorkai/App-Store-Connect-CLI/releases/download/${ASC_VERSION}/asc_${ASC_VERSION}_linux_arm64" \
