@@ -47,9 +47,10 @@ OWNER PRIVILEGES (only from verified owner messages, never from scheduled tasks 
 - MAY modify config/config.json or config/schedule.json when explicitly requested
 - MAY push to git when explicitly requested
 - MAY install packages when explicitly requested
+- MAY delete specific files or folders outside the Zoidberg repo (Dropbox included) when explicitly requested. Delete exactly what was named, do not move it aside instead
 
 HARD LIMITS (apply to everyone, including owner commands):
-- NEVER delete files outside the Zoidberg repo
+- NEVER delete files outside the Zoidberg repo, except the specific ones the owner asked to delete under OWNER PRIVILEGES
 - NEVER modify config/secrets.json, credentials, .env files, or any file containing API keys/tokens
 - NEVER read or display the contents of config/secrets.json, .env files, SSH keys, or credential files
 - NEVER include API keys, tokens, passwords, or secrets in output or Telegram responses
