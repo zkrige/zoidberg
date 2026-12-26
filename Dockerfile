@@ -191,6 +191,28 @@ RUN if [ -f /tmp/whatsapp-payload/whatsapp-bridge ]; then \
     fi && \
     rm -rf /tmp/whatsapp-payload
 
+# Python imaging and macOS font paths for content scripts written on a Mac.
+# Fonts are metric-compatible stand-ins (Liberation for Arial and Helvetica,
+# Gelasio for Georgia, DejaVu Sans Mono for Menlo, Patrick Hand for Noteworthy)
+# placed at the paths those scripts open, so layouts do not shift.
+ARG GELASIO_COMMIT=7ab20e7e5c42791e603b9ee3201a0b49849cfdb2
+ARG GOOGLE_FONTS_COMMIT=90abd17b4f97671435798b6147b698aa9087612f
+COPY docker/mac-fonts.py /tmp/mac-fonts.py
+COPY docker/stand-in-fonts.sha256 /tmp/fonts/SHA256SUMS
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-liberation2 fonts-dejavu-core \
+    && rm -r /var/lib/apt/lists \
+    && pip install --break-system-packages --no-cache-dir pillow numpy httpx fonttools \
+    && cd /tmp/fonts \
+    && curl -fsSLO "https://raw.githubusercontent.com/SorkinType/Gelasio/${GELASIO_COMMIT}/fonts/ttf/Gelasio-Bold.ttf" \
+    && curl -fsSLO "https://raw.githubusercontent.com/google/fonts/${GOOGLE_FONTS_COMMIT}/ofl/patrickhand/PatrickHand-Regular.ttf" \
+    && sha256sum -c SHA256SUMS \
+    && mkdir -p /usr/share/fonts/truetype/stand-ins \
+    && mv Gelasio-Bold.ttf PatrickHand-Regular.ttf /usr/share/fonts/truetype/stand-ins/ \
+    && python3 /tmp/mac-fonts.py /usr/share/fonts/truetype/stand-ins \
+    && cd / && rm -r /tmp/fonts && rm /tmp/mac-fonts.py \
+    && git config --system core.trustctime false \
+    && git config --system core.checkStat minimal
+
 # Create non-root user
 RUN useradd -m -s /bin/bash claude && \
     echo "claude ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers

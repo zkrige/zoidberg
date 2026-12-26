@@ -159,6 +159,29 @@ cannot disable the restart forever. A missing `state/` directory is a
 misconfiguration: the script logs it and exits 1 without restarting.
 `tests/restart_inflight.sh` covers all nine cases.
 
+## Host folder mounted at a Mac path
+
+Scripts and task prompts written on a Mac name Mac paths. The
+`docker/compose.dropbox.yml` layer bind-mounts a host folder (for example an
+rclone FUSE mount of a cloud drive) at the same path inside the container, with
+`rslave` propagation so a mount that restarts on the host reappears without a
+container restart. Both sides come from `.env`:
+
+```
+DROPBOX_HOST_PATH=/mnt/dropbox
+DROPBOX_CONTAINER_PATH=/Users/<mac-user>/Dropbox
+COMPOSE_FILE=docker-compose.yml:docker/compose.dropbox.yml
+```
+
+The image also carries Pillow, numpy, httpx and fontTools, and puts
+metric-compatible stand-in fonts at the macOS paths those scripts open
+(`docker/mac-fonts.py`): Liberation Sans for Arial, Helvetica Neue and Avenir
+Next, Gelasio Bold for Georgia Bold, DejaVu Sans Mono for Menlo, Patrick Hand
+for Noteworthy. The two downloaded fonts are pinned by commit and checked
+against `docker/stand-in-fonts.sha256`. Git is set to `core.trustctime=false`
+and `core.checkStat=minimal` system-wide, so a repo shared with another machine
+through a synced folder is not rehashed on every status.
+
 ## /reload vs /restart
 - `/reload` (`kill -HUP 1`): scheduler re-execs, re-sources plugin code, and respawns the session (cleanup kills it, init relaunches with current args). Applies code already on disk. This is what `scripts/self-update.sh` triggers for `watchers/`/`lib` changes.
 - `/restart` (`kill -TERM 1`): PID 1 exits and Docker recreates the container. Full reset.

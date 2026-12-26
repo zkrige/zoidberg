@@ -1,0 +1,4 @@
+services:
+  zoidberg:
+    volumes:
+      - ${DROPBOX_HOST_PATH}:${DROPBOX_CONTAINER_PATH}:rslave
