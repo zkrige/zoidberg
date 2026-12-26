@@ -201,7 +201,7 @@ COPY docker/mac-fonts.py /tmp/mac-fonts.py
 COPY docker/stand-in-fonts.sha256 /tmp/fonts/SHA256SUMS
 RUN apt-get update && apt-get install -y --no-install-recommends fonts-liberation2 fonts-dejavu-core \
     && rm -r /var/lib/apt/lists \
-    && pip install --break-system-packages --no-cache-dir pillow numpy httpx fonttools \
+    && pip install --break-system-packages --no-cache-dir pillow numpy httpx fonttools yt-dlp whisper-ctranslate2 \
     && cd /tmp/fonts \
     && curl -fsSLO "https://raw.githubusercontent.com/SorkinType/Gelasio/${GELASIO_COMMIT}/fonts/ttf/Gelasio-Bold.ttf" \
     && curl -fsSLO "https://raw.githubusercontent.com/google/fonts/${GOOGLE_FONTS_COMMIT}/ofl/patrickhand/PatrickHand-Regular.ttf" \

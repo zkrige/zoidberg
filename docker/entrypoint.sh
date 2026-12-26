@@ -108,6 +108,7 @@ if [ -f /tmp/host-ssh-key ]; then
   chmod 600 ~/.ssh/id_rsa
 fi
 ssh-keyscan -t rsa bitbucket.org github.com >> ~/.ssh/known_hosts 2>/dev/null
+[ -f "$CONTENT_DIR/ssh/known_hosts" ] && cat "$CONTENT_DIR/ssh/known_hosts" >> ~/.ssh/known_hosts
 
 # Git config for skill edits (skills dir is a bind-mounted git repo)
 git config --global user.name "$(jq -r '.git.user_name' /app/config/config.json)"
