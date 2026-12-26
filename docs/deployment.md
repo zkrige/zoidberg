@@ -182,6 +182,10 @@ against `docker/stand-in-fonts.sha256`. Git is set to `core.trustctime=false`
 and `core.checkStat=minimal` system-wide, so a repo shared with another machine
 through a synced folder is not rehashed on every status.
 
+The image also carries yt-dlp and whisper-ctranslate2 for video study runs.
+Extra SSH host keys go in `$CONTENT_DIR/ssh/known_hosts`; `docker/entrypoint.sh`
+appends that file to the container user's `known_hosts` at every start.
+
 ## /reload vs /restart
 - `/reload` (`kill -HUP 1`): scheduler re-execs, re-sources plugin code, and respawns the session (cleanup kills it, init relaunches with current args). Applies code already on disk. This is what `scripts/self-update.sh` triggers for `watchers/`/`lib` changes.
 - `/restart` (`kill -TERM 1`): PID 1 exits and Docker recreates the container. Full reset.
