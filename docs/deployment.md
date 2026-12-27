@@ -108,7 +108,7 @@ disabled payloads. The gates keep the image clean, not the build fast.
 
 Deploy is git-driven via a host cron every 5 minutes (`scripts/self-update.sh`):
 1. `git fetch`; if behind, stash local bot edits, `git pull --ff-only`, pop. All three repos go through `sync_repo` (`lib/repo-sync.sh`), which fails loudly: a failed fetch, pull or stash pop, or a repo left with an unmerged path or a `MERGE_HEAD`/`rebase-merge`/`rebase-apply` marker, sends ONE Telegram message naming the repo, the command and the first error line (host-direct through `_tg_send`, using `$CONTENT_PATH/secrets.json`), and the script exits non-zero after still trying the other repos. The last alerted failure is hashed into `state/self-update-alert.<repo>`, so the same broken state does not re-alert every 5 minutes; the first clean sync after it sends one `recovered` message and clears the file. The hash keys on the unresolved git state when there is one, so a stash pop conflict and the next run's unmerged-path check are the same failure. Before 2026-10-30 a pop conflict printed one `WARN` log line, left an unmerged file, and every later run failed with `needs merge` unannounced for 3 days (`tests/self_update_alerts.sh`).
-2. Rebuild gate, checked on EVERY run (not only when this script pulled): if `Dockerfile`/`docker/`/`docker-compose.yml` changed since the commit recorded in `state/.deployed-build-commit` (the commit the running image was built from; `deploy_rebuild_needed` in `lib/paths.sh`, `tests/deploy_gate.sh`) → `docker compose up -d --build --force-recreate`, record the new commit, then `docker image prune -f` to drop the 2.27GB image the retag just orphaned (dangling only, never `-a`). Gating on the marker instead of the pull catches commits born in the container's own bind-mounted tree (the bot commits and pushes, so HEAD is already at origin/main when the cron looks). On 2026-08-13 the bot committed a Dockerfile change inside the bind-mounted repo and pushed from there; the old `HEAD != origin/main` gate saw them equal and never rebuilt, so the change sat unbuilt for an hour while the bot reported "still building" (commits 3758340, 5525781). The marker is seeded from the PRE-pull commit, and a marker sha the repo does not recognise forces a conservative rebuild. `scripts/self-update.sh` takes a `flock` singleton because the marker only lands after the build finishes, so overlapping 5-minute ticks would otherwise double-build. A quiet, up-to-date run logs NOTHING, so an idle log is normal rather than a stalled cron.
+2. Rebuild gate, checked on EVERY run (not only when this script pulled): if `Dockerfile`/`docker/`/`docker-compose.yml` changed since the commit recorded in `state/.deployed-build-commit` (the commit the running image was built from; `deploy_rebuild_needed` in `lib/paths.sh`, `tests/deploy_gate.sh`) → `docker compose up -d --build --force-recreate`, record the new commit, then `docker image prune -f` to drop the 2.27GB image the retag just orphaned (dangling only, never `-a`). The rebuild waits while any dispatch is in flight (`live_markers` in `lib/inflight.sh`, shared with `scripts/scheduled-restart.sh`: `state/telegram-in-progress.json` or a `state/.*.inflight` under 30 minutes old): the tick logs `rebuild deferred` and the next tick retries, because `--force-recreate` kills every process in the container. On 2026-12-27 a bot commit that added an apt package rebuilt the container 80 minutes into a long scheduled run and lost it (`tests/self_update_inflight.sh`). Gating on the marker instead of the pull catches commits born in the container's own bind-mounted tree (the bot commits and pushes, so HEAD is already at origin/main when the cron looks). On 2026-08-13 the bot committed a Dockerfile change inside the bind-mounted repo and pushed from there; the old `HEAD != origin/main` gate saw them equal and never rebuilt, so the change sat unbuilt for an hour while the bot reported "still building" (commits 3758340, 5525781). The marker is seeded from the PRE-pull commit, and a marker sha the repo does not recognise forces a conservative rebuild. `scripts/self-update.sh` takes a `flock` singleton because the marker only lands after the build finishes, so overlapping 5-minute ticks would otherwise double-build. A quiet, up-to-date run logs NOTHING, so an idle log is normal rather than a stalled cron.
 3. Elif this run pulled and `watchers/`, `lib/*.sh` or `lib/channels/` changed → `docker kill --signal=HUP zoidberg`. (`lib/channels/` counts because the bot-channel MCP server is launched by the session: without a respawn the new file is on disk and the old server keeps running.) The SIGHUP re-execs the scheduler, which runs every plugin `_cleanup` (killing the tmux session) then re-inits and respawns the session with its new launch args and clean context.
 4. Else (agents/scripts/docs) → no reload; those are read fresh at dispatch.
 5. It also syncs the skills repo and the content repo (`sync_repo` again: fetch, stash-pull-pop if the mount has local edits, run `setup.sh` if present) and runs their setup scripts. A content pull that touched `agents/` also SIGHUPs: the session system prompt is assembled at spawn from the framework prompts plus `config/agents/*.local.txt`, so a prompt edit is invisible to the running session until it respawns. Task prompts and `config/scripts/` are read fresh at dispatch and trigger nothing.
@@ -162,16 +162,23 @@ misconfiguration: the script logs it and exits 1 without restarting.
 ## Host folder mounted at a Mac path
 
 Scripts and task prompts written on a Mac name Mac paths. The
-`docker/compose.dropbox.yml` layer bind-mounts a host folder (for example an
-rclone FUSE mount of a cloud drive) at the same path inside the container, with
-`rslave` propagation so a mount that restarts on the host reappears without a
-container restart. Both sides come from `.env`:
+`docker/compose.dropbox.yml` layer bind-mounts a host folder at the same path
+inside the container, with `rslave` propagation. Bind the PARENT of a FUSE
+mountpoint, never the mountpoint itself: a bind of the mountpoint pins the mount
+that existed when the container started, so after the host remounts (an rclone
+restart) the container keeps the dead one and every access fails with
+"Transport endpoint is not connected" until the container is recreated. With
+the parent bound, the host's new mount propagates into the container. Example
+with rclone mounting at `/mnt/dbx/Dropbox` (2026-12-27):
 
 ```
-DROPBOX_HOST_PATH=/mnt/dropbox
-DROPBOX_CONTAINER_PATH=/Users/<mac-user>/Dropbox
+DROPBOX_HOST_PATH=/mnt/dbx
+DROPBOX_CONTAINER_PATH=/Users/<mac-user>
 COMPOSE_FILE=docker-compose.yml:docker/compose.dropbox.yml
 ```
+
+The parent directory must be writable by the container user if anything creates
+entries beside the mount (a `/Users/<mac-user>/.claude` symlink, for example).
 
 The image also carries Pillow, numpy, httpx and fontTools, and puts
 metric-compatible stand-in fonts at the macOS paths those scripts open
