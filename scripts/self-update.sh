@@ -62,7 +62,18 @@ REMOTE=$SYNC_REMOTE
 # (2026-08-13: a Dockerfile change sat unbuilt for an hour). A full recreate
 # also reloads all scheduler code, so the SIGHUP branch below is rebuild's
 # else-case.
-if deploy_rebuild_needed "$REPO_PATH" "$BUILD_MARKER"; then
+STATE_PATH="${REPO_PATH}/state"
+IN_PROGRESS_FILE="${STATE_PATH}/telegram-in-progress.json"
+STALE_AFTER="${RESTART_MARKER_STALE:-1800}"
+say() { echo "[self-update] $(date): $*"; }
+# shellcheck source=SCRIPTDIR/../lib/inflight.sh
+source "${REPO_PATH}/lib/inflight.sh"
+
+BUSY=""
+deploy_rebuild_needed "$REPO_PATH" "$BUILD_MARKER" && BUSY="$(live_markers)"
+if [ -n "$BUSY" ]; then
+  say "rebuild deferred, in flight: $(one_line "$BUSY") (next tick retries)"
+elif deploy_rebuild_needed "$REPO_PATH" "$BUILD_MARKER"; then
   echo "[self-update] build files changed since last image build, rebuilding container"
   docker compose up -d --build --force-recreate 2>&1
   deploy_mark_built "$REPO_PATH" "$BUILD_MARKER"

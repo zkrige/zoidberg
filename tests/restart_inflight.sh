@@ -16,8 +16,9 @@ fail=0
 # A relocated copy of the script with its own state/ tree, plus a docker stub
 # that records the command instead of running one.
 REPO="${TMP}/repo"
-mkdir -p "${REPO}/scripts" "${REPO}/state" "${TMP}/bin"
+mkdir -p "${REPO}/scripts" "${REPO}/lib" "${REPO}/state" "${TMP}/bin"
 cp "$SCRIPT" "${REPO}/scripts/"
+cp "$(dirname "$SCRIPT")/../lib/inflight.sh" "${REPO}/lib/"
 cat > "${TMP}/bin/docker" <<'EOF'
 #!/bin/bash
 echo "$@" >> "$DOCKER_LOG"
