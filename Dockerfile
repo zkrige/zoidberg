@@ -114,7 +114,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     bash jq curl git python3 python3-pip python3-venv \
     qpdf lsof procps xxd sqlite3 openssh-client ca-certificates \
-    ffmpeg wget sudo tmux unzip libgomp1 \
+    ffmpeg wget sudo tmux unzip libgomp1 zbar-tools \
     && rm -rf /var/lib/apt/lists/*
 
 # Node.js 24 via NodeSource
